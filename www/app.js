@@ -1,4 +1,4 @@
-// Controlador principal de Me Resbala (v0.1-prueba)
+// Controlador principal de Me Resbala (v0.2-prueba)
 (() => {
   const state = {
     presenterId: "arturo",
@@ -106,7 +106,7 @@
 
   function launchTrial(trialId) {
     stopCurrentTrial();
-    MR_AUDIO.stopShowMusic();
+    MR_AUDIO.startShowMusic("trial");
     const meta = MR_DATA.trials.find(t => t.id === trialId);
     $("game-title").textContent = `${meta.icon} ${meta.name}`;
     $("game-mode-badge").textContent = state.mode === "gala"
@@ -217,8 +217,7 @@
   $("btn-enter").onclick = () => {
     MR_AUDIO.unlock();
     $("splash").classList.add("hidden");
-    MR_AUDIO.playFanfare();
-    setTimeout(() => MR_AUDIO.startShowMusic(), 1100);
+    MR_AUDIO.startShowMusic("lobby");
     hostSay(getPresenter().greeting);
   };
 
@@ -238,9 +237,9 @@
 
   $("btn-start-gala").onclick = startGala;
   $("btn-quick-pendiente").onclick = () => { state.mode = "libre"; launchTrial("pendiente"); };
-  $("btn-back-lobby").onclick = () => { stopCurrentTrial(); showScreen("screen-lobby"); MR_AUDIO.startShowMusic(); };
-  $("btn-res-lobby").onclick = () => { showScreen("screen-lobby"); MR_AUDIO.startShowMusic(); };
-  $("btn-fin-lobby").onclick = () => { showScreen("screen-lobby"); MR_AUDIO.startShowMusic(); };
+  $("btn-back-lobby").onclick = () => { stopCurrentTrial(); showScreen("screen-lobby"); MR_AUDIO.startShowMusic("lobby"); };
+  $("btn-res-lobby").onclick = () => { showScreen("screen-lobby"); MR_AUDIO.startShowMusic("lobby"); };
+  $("btn-fin-lobby").onclick = () => { showScreen("screen-lobby"); MR_AUDIO.startShowMusic("lobby"); };
   $("brand-home").onclick = () => { stopCurrentTrial(); showScreen("screen-lobby"); };
 
   $("btn-mute").onclick = () => {

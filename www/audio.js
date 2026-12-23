@@ -1,9 +1,20 @@
-// Motor de Audio WebAudio + Voz del Presentador (AndroidTTS / Web Speech API)
+// Motor de Audio Oficial Me Resbala v0.2 (Sintonía Oficial + WebAudio SFX + Voz Presentador)
 window.MR_AUDIO = (() => {
   let ctx = null;
   let muted = false;
   let voiceOn = true;
-  let musicTimer = null;
+
+  // Sintonía oficial real de Me Resbala
+  const bgm = new Audio("assets/sintonia_me_resbala.mp3");
+  bgm.loop = true;
+  bgm.preload = "auto";
+  bgm.volume = 0.62;
+
+  let baseVolume = 0.62;
+  let ducked = false;
+  let duckTimer = null;
+  let rampTimer = null;
+  let bgmWanted = false;
 
   function ensureCtx() {
     if (!ctx) {
@@ -14,6 +25,49 @@ window.MR_AUDIO = (() => {
       ctx.resume().catch(() => {});
     }
     return ctx;
+  }
+
+  function applyTargetVolume() {
+    const target = muted ? 0 : (ducked ? Math.min(baseVolume, 0.18) : baseVolume);
+    if (rampTimer) clearInterval(rampTimer);
+    rampTimer = setInterval(() => {
+      const cur = bgm.volume;
+      const diff = target - cur;
+      if (Math.abs(diff) < 0.03) {
+        bgm.volume = Math.max(0, Math.min(1, target));
+        clearInterval(rampTimer);
+        rampTimer = null;
+      } else {
+        bgm.volume = Math.max(0, Math.min(1, cur + diff * 0.25));
+      }
+    }, 35);
+  }
+
+  function startShowMusic(mode = "lobby") {
+    bgmWanted = true;
+    baseVolume = mode === "finale" ? 0.72 : (mode === "trial" ? 0.20 : 0.62);
+    if (muted) return;
+    bgm.muted = false;
+    applyTargetVolume();
+    if (bgm.paused) {
+      bgm.play().catch(() => {});
+    }
+  }
+
+  function stopShowMusic() {
+    bgmWanted = false;
+    if (rampTimer) { clearInterval(rampTimer); rampTimer = null; }
+    try { bgm.pause(); } catch {}
+  }
+
+  function duckBriefly(ms = 3200) {
+    ducked = true;
+    applyTargetVolume();
+    if (duckTimer) clearTimeout(duckTimer);
+    duckTimer = setTimeout(() => {
+      ducked = false;
+      applyTargetVolume();
+    }, ms);
   }
 
   function tone(freq, dur, type = "triangle", gainVal = 0.22, delay = 0, endFreq = null) {
@@ -63,42 +117,14 @@ window.MR_AUDIO = (() => {
     src.stop(now + dur + 0.03);
   }
 
-  // Sintonía alegre estilo programa de humor TV
   function playFanfare() {
     if (muted) return;
     const notes = [
-      [523.25, 0.14, 0.00], [659.25, 0.14, 0.13], [783.99, 0.14, 0.26],
-      [1046.5, 0.28, 0.39], [880.00, 0.14, 0.68], [1046.5, 0.42, 0.82]
+      [523.25, 0.12, 0.00], [659.25, 0.12, 0.11], [783.99, 0.12, 0.22],
+      [1046.5, 0.26, 0.33]
     ];
     for (const [f, d, t] of notes) {
-      tone(f, d, "sawtooth", 0.16, t);
-      tone(f * 0.5, d, "triangle", 0.18, t);
-    }
-    noise(0.18, 0.14, 0.82, 2400, 0.7);
-  }
-
-  function startShowMusic() {
-    stopShowMusic();
-    if (muted) return;
-    let step = 0;
-    const bass = [130.8, 164.8, 196.0, 146.8, 174.6, 196.0, 164.8, 196.0];
-    const lead = [523.2, 659.2, 784.0, 659.2, 698.5, 784.0, 880.0, 784.0];
-    const tick = () => {
-      if (muted) return;
-      const i = step % bass.length;
-      tone(bass[i], 0.22, "triangle", 0.11, 0);
-      if (step % 2 === 0) tone(lead[i], 0.16, "square", 0.06, 0.02);
-      noise(0.05, 0.05, 0.12, 3200, 1.5);
-      step++;
-    };
-    tick();
-    musicTimer = setInterval(tick, 280);
-  }
-
-  function stopShowMusic() {
-    if (musicTimer) {
-      clearInterval(musicTimer);
-      musicTimer = null;
+      tone(f, d, "triangle", 0.16, t);
     }
   }
 
@@ -157,20 +183,21 @@ window.MR_AUDIO = (() => {
   }
 
   function playVictory() {
-    // Redoble + Fanfarria Tapa de Alcantarilla
     for (let i = 0; i < 10; i++) {
       noise(0.06, 0.14, i * 0.06, 1200, 1.5);
     }
     setTimeout(() => {
-      playFanfare();
       playApplause();
-    }, 620);
+      startShowMusic("finale");
+    }, 600);
   }
 
   function speakHost(text, presenter) {
     if (muted || !voiceOn || !text) return;
     const pitch = presenter?.pitch ?? 1.0;
     const rate = presenter?.rate ?? 1.05;
+    const estMs = Math.max(2000, Math.min(6000, text.length * 65));
+    duckBriefly(estMs);
     try {
       if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
         window.AndroidTTS.speak(text, pitch, rate);
@@ -182,12 +209,15 @@ window.MR_AUDIO = (() => {
         u.lang = "es-ES";
         u.pitch = pitch;
         u.rate = rate;
+        u.onend = () => { ducked = false; applyTargetVolume(); };
         window.speechSynthesis.speak(u);
       }
     } catch {}
   }
 
   function stopVoice() {
+    ducked = false;
+    applyTargetVolume();
     try {
       if (window.AndroidTTS && typeof window.AndroidTTS.stop === "function") window.AndroidTTS.stop();
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -198,7 +228,14 @@ window.MR_AUDIO = (() => {
     unlock: ensureCtx,
     setMuted(m) {
       muted = !!m;
-      if (muted) { stopShowMusic(); stopVoice(); }
+      bgm.muted = muted;
+      if (muted) {
+        try { bgm.pause(); } catch {}
+        stopVoice();
+      } else if (bgmWanted) {
+        applyTargetVolume();
+        bgm.play().catch(() => {});
+      }
     },
     isMuted: () => muted,
     setVoice(v) { voiceOn = !!v; if (!voiceOn) stopVoice(); },
