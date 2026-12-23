@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Me Resbala — Juego Oficial (v0.1-prueba)</title>
+  <link rel="icon" href="assets/logo_tapa.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="studio-bg"></div>
+  <div id="studio-vignette"></div>
+  <div id="toast"></div>
+
+  <!-- Splash Oficial -->
+  <div id="splash">
+    <img src="assets/logo_tapa.jpg" alt="Me Resbala — Tapa de Alcantarilla" class="tapa-hero" />
+    <h1 class="splash-title">ME RESBALA</h1>
+    <p class="splash-desc">
+      El plató oficial con 7 cómicos, el Teatro de Pendiente a 22,5°, Palabras Corrientes, Transmisión Imposible, Alfabody, Apenas 3 Noticias y la gran entrega de la Tapa de Alcantarilla.
+    </p>
+    <button id="btn-enter" class="btn btn-lg" type="button">🎬 ¡ENTRAR AL PLATÓ!</button>
+  </div>
+
+  <div id="app">
+    <!-- Barra Superior TV -->
+    <header class="topbar">
+      <div class="brand-mini" id="brand-home">
+        <img src="assets/logo_tapa.jpg" alt="Logo Me Resbala" />
+        <div>
+          <div class="brand-title">ME RESBALA</div>
+          <div class="brand-sub">v0.1-prueba · Plató Oficial</div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <span class="pill" id="top-presenter">🎙️ Arturo Valls</span>
+        <span class="pill gold" id="top-score">⭐ 0 pts</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-voice" type="button">🎙️ Voz ON</button>
+        <button class="icon-btn" id="btn-mute" type="button">🔊 Sonido ON</button>
+      </div>
+    </header>
+
+    <!-- Banner Presentador -->
+    <div style="padding: 8px 14px 0;">
+      <div class="host-banner">
+        <div class="host-banner-avatar" id="host-avatar"></div>
+        <div>
+          <div class="host-banner-name" id="host-name">Arturo Valls · Antena 3 (2013-2021)</div>
+          <div class="host-banner-text" id="host-text">¡Bienvenidos al plató de Me Resbala! Elige presentador y a darlo todo.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANTALLA 1: LOBBY / PLATÓ -->
+    <main class="screen active" id="screen-lobby">
+      <div class="lobby-grid">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">🎙️ Elige Presentador Oficial</h2>
+          </div>
+          <div class="presenters-row" id="presenters-row"></div>
+
+          <div class="panel-head" style="margin-top:8px;">
+            <h2 class="panel-title">🎭 Reparto de 7 Cómicos</h2>
+            <button id="btn-shuffle-cast" class="icon-btn" type="button">🔀 Cambiar reparto</button>
+          </div>
+          <div class="player-row">
+            <label for="player-name" style="font-size:0.85rem;font-weight:800;color:var(--cyan);">Tu nombre:</label>
+            <input id="player-name" class="text-input" type="text" value="Ikeriano" maxlength="18" />
+          </div>
+          <div class="cast-chips" id="cast-chips"></div>
+
+          <div class="mode-cta">
+            <button id="btn-start-gala" class="btn" type="button">🏆 MODO GALA COMPLETA (5 pruebas)</button>
+            <button id="btn-quick-pendiente" class="btn btn-cyan" type="button">📐 TEATRO DE PENDIENTE YA</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">🎮 Modo Prueba Libre (8 Pruebas)</h2>
+          </div>
+          <div class="trials-grid" id="trials-grid"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- PANTALLA 2: PRUEBA EN DIRECTO -->
+    <main class="screen" id="screen-game">
+      <div class="game-shell">
+        <div class="game-hud">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="pill gold" id="game-title">📐 Teatro de Pendiente</span>
+            <span class="pill" id="game-mode-badge">🎮 Modo Prueba Libre</span>
+          </div>
+          <button id="btn-back-lobby" class="icon-btn" type="button">⬅️ Volver al Plató</button>
+        </div>
+        <div class="game-stage" id="game-stage"></div>
+      </div>
+    </main>
+
+    <!-- PANTALLA 3: RESULTADO DE PRUEBA -->
+    <main class="screen" id="screen-result">
+      <div class="panel" style="max-width:760px;width:100%;margin:auto;">
+        <h2 class="panel-title" id="res-title" style="font-size:1.3rem;">¡Prueba terminada!</h2>
+        <p id="res-summary" style="color:var(--muted);font-weight:700;margin:8px 0 12px;"></p>
+        <div class="score-list" id="res-scores"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <button id="btn-next-step" class="btn" type="button">➡️ Continuar</button>
+          <button id="btn-res-lobby" class="btn btn-ghost" type="button">🏠 Volver al Plató</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- PANTALLA 4: FINAL — TAPA DE ALCANTARILLA -->
+    <main class="screen" id="screen-finale">
+      <div class="panel" style="max-width:760px;width:100%;margin:auto;text-align:center;">
+        <img src="assets/logo_tapa.jpg" alt="Tapa de Alcantarilla" style="width:128px;height:128px;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 32px rgba(250,204,21,0.7);" />
+        <div id="fin-voter" style="margin-top:10px;color:var(--cyan);font-weight:800;"></div>
+        <h2 id="fin-winner" style="color:var(--gold);margin:8px 0 12px;font-size:1.45rem;"></h2>
+        <div class="score-list" id="fin-scores" style="text-align:left;"></div>
+        <p style="color:var(--muted);font-size:0.9rem;margin:10px 0;">🎶 ¡Suena la canción de cierre y a bailar todos los cómicos con los mejores momentos de la noche!</p>
+        <button id="btn-fin-lobby" class="btn btn-lg" type="button">🎬 Volver al Plató para otra Gala</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="games.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
