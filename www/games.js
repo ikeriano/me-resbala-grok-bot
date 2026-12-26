@@ -179,6 +179,8 @@ window.MR_GAMES = (() => {
 
       // Draw Tilted Room
       const W = canvas.width, H = canvas.height;
+      if (window.MR_3D && MR_3D.setPendienteActor) MR_3D.setPendienteActor(px, (slips > 0 && slipCooldown > 0.05) || (!keys.grab && vx < -0.04), getSet().wall, getSet().floor);
+      if (window.MR_3D && MR_3D.setBasculante) MR_3D.setBasculante(basculante);
       c2d.clearRect(0, 0, W, H);
       c2d.fillStyle = "#061028";
       c2d.fillRect(0, 0, W, H);
@@ -311,6 +313,14 @@ window.MR_GAMES = (() => {
       }
       const r = rounds[idx];
       if (window.MR_3D && MR_3D.setCorrientesBoard) MR_3D.setCorrientesBoard(r.word, r.forbidden, null);
+      let band = document.getElementById("pc-band");
+      if (!band) {
+        band = document.createElement("div");
+        band.id = "pc-band";
+        (document.getElementById("screen-game") || document.body).appendChild(band);
+      }
+      band.innerHTML = "<b>⚡ " + r.word + "</b><span>" + r.forbidden.join(" · ") + "</span>";
+      
       const opts = shuffle(r.options);
       stage.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
@@ -341,6 +351,7 @@ window.MR_GAMES = (() => {
         void stage.offsetWidth;
         stage.classList.add("shocking");
         MR_AUDIO.playShock();
+        if (window.MR_3D && MR_3D.triggerShock) MR_3D.triggerShock();
         ctx.cheatPenalty("¡Soltaste las manos del reposabrazos! ¡BZZZT! ¡Calambrazo y amonestación!");
         setTimeout(() => { handsOn = true; }, 900);
       };
@@ -365,6 +376,7 @@ window.MR_GAMES = (() => {
             void stage.offsetWidth;
             stage.classList.add("shocking");
             MR_AUDIO.playShock();
+        if (window.MR_3D && MR_3D.triggerShock) MR_3D.triggerShock();
             ctx.toast(`⚡ ¡BZZZT! ${o.reason} — ¡Que se siente el presentador!`, false);
             ctx.hostSay("¡Botón rojo! ¡Calambrazo al canto! " + o.reason);
           }
@@ -502,8 +514,8 @@ window.MR_GAMES = (() => {
   // 5. TRANSMISIÓN IMPOSIBLE (Teléfono escacharrado de mímica con el plató real)
   function startTransmision(stage, ctx) {
     const reg = cleanupRegistry();
-    document.getElementById("studio-bg").classList.add("transmision-mode");
-    reg.add(() => document.getElementById("studio-bg").classList.remove("transmision-mode"));
+    const sb = document.getElementById("studio-bg"); if (sb) sb.classList.add("transmision-mode");
+    reg.add(() => { const sb2 = document.getElementById("studio-bg"); if (sb2) sb2.classList.remove("transmision-mode"); });
 
     const rounds = shuffle(MR_DATA.transmisionRounds).slice(0, 3);
     let idx = 0, score = 0;

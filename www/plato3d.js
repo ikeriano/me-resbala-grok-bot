@@ -472,6 +472,7 @@ import * as THREE from "./lib/three.module.min.js";
   const armWhite = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
   const platMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
   const comedianFigures = [];
+  const sofaGroups = [];
 
   function buildSofa(x, y, z, rotY) {
     const g = new THREE.Group();
@@ -489,6 +490,7 @@ import * as THREE from "./lib/three.module.min.js";
     g.position.set(x, y, z);
     g.rotation.y = rotY;
     scene.add(g);
+    sofaGroups.push(g);
     return g;
   }
 
@@ -662,6 +664,23 @@ import * as THREE from "./lib/three.module.min.js";
   );
   chairSeat.position.y = 0.72;
   chairGroup.add(chairSeat);
+  const armMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.45 });
+  const armrestL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.7), armMat);
+  armrestL.name = "armrestL";
+  armrestL.position.set(-0.48, 0.98, 0.02);
+  chairGroup.add(armrestL);
+  const armrestR = armrestL.clone();
+  armrestR.position.x = 0.48;
+  chairGroup.add(armrestR);
+  const boltMat = new THREE.MeshBasicMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0 });
+  const bolts = [];
+  for (let i = 0; i < 7; i++) {
+    const bolt = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.35 + (i % 3) * 0.35, 0.06), boltMat.clone());
+    bolt.position.set(-0.55 + i * 0.18, 1.35, 0.15);
+    bolt.rotation.z = (i - 3) * 0.35;
+    chairGroup.add(bolt);
+    bolts.push(bolt);
+  }
 
   const chairBack = new THREE.Mesh(
     new THREE.BoxGeometry(0.84, 1.18, 0.18),
@@ -681,17 +700,40 @@ import * as THREE from "./lib/three.module.min.js";
   const skullTex = new THREE.CanvasTexture(skullCv);
   skullTex.colorSpace = THREE.SRGBColorSpace;
   const skullPatch = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.32), new THREE.MeshBasicMaterial({ map: skullTex }));
-  skullPatch.position.set(0.22, 1.66, -0.24);
+  skullPatch.position.set(0.42, 1.86, -0.22);
+  skullPatch.scale.setScalar(1.45);
   chairGroup.add(skullPatch);
 
   // Concursante sentado en la silla eléctrica
   const chairPlayer = new THREE.Group();
-  const cpTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.23, 0.62, 10), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-  cpTorso.position.y = 1.08;
+  const cpShirt = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
+  const cpPants = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.6 });
+  const cpSkin = new THREE.MeshStandardMaterial({ color: 0xf4c49c, roughness: 0.5 });
+  const cpTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.23, 0.62, 10), cpShirt);
+  cpTorso.position.y = 1.12;
   chairPlayer.add(cpTorso);
-  const cpHead = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), new THREE.MeshStandardMaterial({ color: 0xf4c49c }));
-  cpHead.position.y = 1.54;
+  const cpHead = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), cpSkin);
+  cpHead.position.y = 1.58;
   chairPlayer.add(cpHead);
+  const cpHair = new THREE.Mesh(new THREE.SphereGeometry(0.21, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: 0x3b2416 }));
+  cpHair.position.y = 1.62;
+  chairPlayer.add(cpHair);
+  for (const side of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.42, 3, 6), cpShirt);
+    arm.rotation.x = Math.PI / 2.3;
+    arm.position.set(side * 0.34, 1.08, 0.16);
+    chairPlayer.add(arm);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), cpSkin);
+    hand.position.set(side * 0.46, 1.02, 0.28);
+    chairPlayer.add(hand);
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.38, 3, 6), cpPants);
+    thigh.rotation.x = Math.PI / 2;
+    thigh.position.set(side * 0.16, 0.82, 0.28);
+    chairPlayer.add(thigh);
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.42, 3, 6), cpPants);
+    shin.position.set(side * 0.16, 0.48, 0.5);
+    chairPlayer.add(shin);
+  }
   chairGroup.add(chairPlayer);
 
   // Aro de chispas eléctricas
@@ -703,8 +745,9 @@ import * as THREE from "./lib/three.module.min.js";
   shockRing.position.y = 1.15;
   chairGroup.add(shockRing);
 
-  chairGroup.position.set(3.4, 0.26, 2.1);
-  chairGroup.rotation.y = -0.52;
+  chairGroup.position.set(2.15, 0.18, 1.7);
+  chairGroup.scale.setScalar(1.45);
+  chairGroup.rotation.y = 0.05;
   scene.add(chairGroup);
 
   // --- 9. TEATRO DE PENDIENTE 3D A 22,5° (CON ACTOR 3D DESLIZÁNDOSE EN DIRECTO) ---
@@ -713,11 +756,13 @@ import * as THREE from "./lib/three.module.min.js";
   pendientePivot.rotation.y = -0.34;
   scene.add(pendientePivot);
 
+  const stairsGroup = new THREE.Group();
+  pendientePivot.add(stairsGroup);
   const stairsMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
   for (let s = 0; s < 8; s++) {
     const st = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.34 + s * 0.3, 1.9), stairsMat);
     st.position.set(-2.9 + s * 0.54, (0.34 + s * 0.3) / 2, 1.45);
-    pendientePivot.add(st);
+    stairsGroup.add(st);
   }
 
   // Cartel "ME RESBALA" en el lateral blanco de la escalera (idéntico a plato_oficial.jpg y vídeo 1!)
@@ -732,7 +777,7 @@ import * as THREE from "./lib/three.module.min.js";
   sideLogoTex.colorSpace = THREE.SRGBColorSpace;
   const sideLogo = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.96), new THREE.MeshBasicMaterial({ map: sideLogoTex }));
   sideLogo.position.set(-1.35, 1.18, 2.42);
-  pendientePivot.add(sideLogo);
+  stairsGroup.add(sideLogo);
 
   const tiltRoom = new THREE.Group();
   tiltRoom.position.set(1.2, 2.45, -0.2);
@@ -758,6 +803,31 @@ import * as THREE from "./lib/three.module.min.js";
   flamingo.rotation.x = Math.PI / 2;
   flamingo.position.set(1.4, 0.3, 0.5);
   tiltRoom.add(flamingo);
+  const oven = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.35, 0.18), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.7 }));
+  oven.position.set(1.85, 0.85, -1.52);
+  tiltRoom.add(oven);
+  const ovenHole = new THREE.Mesh(new THREE.CircleGeometry(0.38, 16), new THREE.MeshBasicMaterial({ color: 0x1c1917 }));
+  ovenHole.position.set(1.85, 0.78, -1.41);
+  tiltRoom.add(ovenHole);
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.28), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
+  shelf.position.set(-1.7, 1.85, -1.45);
+  tiltRoom.add(shelf);
+  for (let i = 0; i < 3; i++) {
+    const loaf = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshStandardMaterial({ color: 0xd6a15c }));
+    loaf.scale.set(1.4, 0.7, 0.8);
+    loaf.position.set(-2.15 + i * 0.42, 1.98, -1.4);
+    tiltRoom.add(loaf);
+  }
+  const signCv = document.createElement("canvas");
+  signCv.width = 256; signCv.height = 64;
+  const sg = signCv.getContext("2d");
+  sg.fillStyle = "#fde68a"; sg.fillRect(0, 0, 256, 64);
+  sg.fillStyle = "#7c2d12"; sg.font = "900 28px Arial"; sg.textAlign = "center"; sg.textBaseline = "middle";
+  sg.fillText("HORNO", 128, 34);
+  const signTex = new THREE.CanvasTexture(signCv);
+  const hornoSign = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.34), new THREE.MeshBasicMaterial({ map: signTex }));
+  hornoSign.position.set(0.2, 2.55, -1.55);
+  tiltRoom.add(hornoSign);
 
   // Actor 3D jugable dentro del Teatro de Pendiente
   const pendActor = new THREE.Group();
@@ -767,11 +837,37 @@ import * as THREE from "./lib/three.module.min.js";
   const paHead = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshStandardMaterial({ color: 0xf4c49c }));
   paHead.position.y = 1.24;
   pendActor.add(paHead);
-  const paApron = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.48, 0.06), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+  const paApron = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.42, 0.05), new THREE.MeshStandardMaterial({ color: 0xffffff }));
   paApron.position.set(0, 0.64, 0.23);
   pendActor.add(paApron);
+  const pendLimb = new THREE.MeshStandardMaterial({ color: 0x166534 });
+  for (const side of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.06, 0.42, 3, 6), pendLimb);
+    arm.position.set(side * 0.3, 0.78, 0);
+    arm.rotation.z = side * 0.5;
+    pendActor.add(arm);
+    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.42, 3, 6), pendLimb);
+    leg.position.set(side * 0.12, 0.28, 0);
+    pendActor.add(leg);
+  }
   pendActor.position.set(0, 0.15, 0.2);
+  pendActor.scale.setScalar(1.15);
   tiltRoom.add(pendActor);
+  const pendActor2 = pendActor.clone();
+  pendActor2.position.set(1.3, 0.15, -0.3);
+  tiltRoom.add(pendActor2);
+  const door = new THREE.Mesh(
+    new THREE.BoxGeometry(1.15, 2.15, 0.08),
+    new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.55 })
+  );
+  door.position.set(0.15, 1.2, -1.55);
+  tiltRoom.add(door);
+  const stone = new THREE.Mesh(
+    new THREE.BoxGeometry(1.6, 1.5, 0.12),
+    new THREE.MeshStandardMaterial({ color: 0xd6c3a3, roughness: 0.8 })
+  );
+  stone.position.set(-1.7, 0.9, -1.55);
+  tiltRoom.add(stone);
 
   pendientePivot.add(tiltRoom);
 
@@ -803,6 +899,35 @@ import * as THREE from "./lib/three.module.min.js";
   scene.add(tapaPrize);
 
   // --- ESPECIALES TEMÁTICOS ---
+  const alfaGroup = new THREE.Group();
+  alfaGroup.visible = false;
+  scene.add(alfaGroup);
+  const alfaBodies = [];
+  for (let i = 0; i < 2; i++) {
+    const b = new THREE.Group();
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.7, 4, 8), new THREE.MeshStandardMaterial({ color: i ? 0x38bdf8 : 0xf97316 }));
+    torso.rotation.z = Math.PI / 2;
+    b.add(torso);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshStandardMaterial({ color: 0xf4c49c }));
+    head.position.x = i ? -0.7 : 0.7;
+    b.add(head);
+    const limbMat = new THREE.MeshStandardMaterial({ color: i ? 0x1d4ed8 : 0x7c2d12 });
+    for (const s of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.55, 3, 6), limbMat);
+      arm.rotation.z = Math.PI / 2;
+      arm.position.set(0, 0, s * 0.42);
+      b.add(arm);
+      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.6, 3, 6), limbMat);
+      leg.rotation.z = Math.PI / 2;
+      leg.position.set(i ? 0.85 : -0.85, 0, s * 0.16);
+      b.add(leg);
+    }
+    b.position.set(i ? 1.3 : -1.3, 0.55, 2.4);
+    b.scale.setScalar(1.7);
+    alfaGroup.add(b);
+    alfaBodies.push(b);
+  }
+
   const specialGroup = new THREE.Group();
   scene.add(specialGroup);
 
@@ -895,6 +1020,26 @@ import * as THREE from "./lib/three.module.min.js";
   function setCamera(mode) {
     camState.mode = mode;
     tapaPrize.visible = (mode === "finale");
+    if (mode !== "pendiente") {
+      sofaGroups.forEach((g) => { g.visible = true; });
+      sofaPlat.visible = true; sofaLed.visible = true;
+      comedianFigures.forEach((c) => { c.grp.visible = true; });
+      pendientePivot.position.set(9.8, 0.0, 0.8);
+      pendientePivot.rotation.y = -0.34;
+      pendientePivot.scale.setScalar(1);
+      if (typeof stairsGroup !== "undefined") stairsGroup.visible = true;
+    }
+    if (mode === "corrientes") {
+      leftScreenGroup.position.set(-6.4, 4.15, -1.4);
+      hostGroup.position.set(-0.55, 0.25, 1.9);
+      hostGroup.rotation.y = 0.55;
+      lectern.visible = false;
+    } else {
+      leftScreenGroup.position.set(-10.2, 4.65, -2.5);
+      hostGroup.position.set(-2.6, 0.25, 0.2);
+      hostGroup.rotation.y = 0.28;
+      lectern.visible = true;
+    }
     if (mode === "splash") {
       camState.targetPos.set(0, 6.2, 16.4);
       camState.targetLook.set(0, 2.7, -3.0);
@@ -905,11 +1050,21 @@ import * as THREE from "./lib/three.module.min.js";
       camState.targetPos.set(0, 4.6, 12.6);
       camState.targetLook.set(0, 2.3, -2.5);
     } else if (mode === "pendiente") {
-      camState.targetPos.set(8.6, 4.2, 8.8);
-      camState.targetLook.set(10.6, 2.9, 0.3);
+      pendientePivot.position.set(-2.4, -2.7, 2.2);
+      pendientePivot.rotation.y = 0.0;
+      pendientePivot.scale.setScalar(2.25);
+      if (typeof stairsGroup !== "undefined") stairsGroup.visible = false;
+      sofaGroups.forEach((g) => { g.visible = false; });
+      sofaPlat.visible = false; sofaLed.visible = false;
+      comedianFigures.forEach((c) => { c.grp.visible = false; });
+      camState.targetPos.set(0.0, 4.6, 10.2);
+      camState.targetLook.set(0.1, 3.4, 1.6);
     } else if (mode === "corrientes") {
-      camState.targetPos.set(-1.2, 3.6, 9.8);
-      camState.targetLook.set(0.5, 2.2, 0.6);
+      camState.targetPos.set(0.3, 3.8, 9.6);
+      camState.targetLook.set(0.5, 2.15, 1.2);
+    } else if (mode === "alfabody") {
+      camState.targetPos.set(0, 8.6, 6.4);
+      camState.targetLook.set(0, 0.3, 2.2);
     } else if (mode === "host") {
       camState.targetPos.set(-1.2, 2.6, 4.2);
       camState.targetLook.set(-2.6, 1.85, -0.3);
@@ -1005,18 +1160,43 @@ import * as THREE from "./lib/three.module.min.js";
       tiltRoom.rotation.z += (-BASE_TILT - tiltRoom.rotation.z) * Math.min(1, dt * 4);
     }
     pendActor.position.x += (pendTargetX - pendActor.position.x) * Math.min(1, dt * 8);
-    pendActor.rotation.z += ((pendFallen ? -1.15 : 0.12) - pendActor.rotation.z) * Math.min(1, dt * 8);
+    pendActor.rotation.z += ((pendFallen ? -1.75 : 0.22) - pendActor.rotation.z) * Math.min(1, dt * 8);
+    pendActor.position.y = 0.15 + (pendFallen ? -0.05 : Math.abs(Math.sin(t * 6)) * 0.03);
+    if (typeof pendActor2 !== "undefined") {
+      pendActor2.position.x += ((pendTargetX * 0.55 + 0.8) - pendActor2.position.x) * Math.min(1, dt * 5);
+      pendActor2.rotation.z += ((pendFallen ? -1.35 : -0.22) - pendActor2.rotation.z) * Math.min(1, dt * 6);
+      pendActor2.position.y = 0.15 + (pendFallen ? 0 : Math.abs(Math.sin(t * 3.2)) * 0.04);
+    }
+    alfaGroup.visible = camState.mode === "alfabody";
+    chairGroup.visible = camState.mode === "corrientes" || camState.mode === "lobby" || camState.mode === "splash";
+    if (alfaGroup.visible) {
+      alfaBodies.forEach((b, i) => { b.rotation.y = Math.sin(t * 0.8 + i) * 0.15; });
+    }
 
     // Chispas en silla eléctrica
     if (shockBoost > 0) {
-      shockBoost = Math.max(0, shockBoost - dt * 2.2);
+      shockBoost = Math.max(0, shockBoost - dt * 0.7);
       shockRing.material.opacity = shockBoost * 0.95;
       shockRing.scale.setScalar(1 + (1 - shockBoost) * 0.5);
-      chairPlayer.position.x = (Math.random() - 0.5) * 0.14 * shockBoost;
-      chairPlayer.position.y = Math.abs(Math.sin(t * 40)) * 0.22 * shockBoost;
+      chairPlayer.position.x = (Math.random() - 0.5) * 0.18 * shockBoost;
+      chairPlayer.position.y = Math.abs(Math.sin(t * 42)) * 0.38 * shockBoost;
+      chairPlayer.rotation.z = Math.sin(t * 36) * 0.25 * shockBoost;
+      bolts.forEach((bolt, i) => {
+        bolt.material.opacity = shockBoost * (0.45 + 0.55 * Math.abs(Math.sin(t * 28 + i)));
+        bolt.material.color.setHex(i % 2 ? 0xffffff : 0x7dd3fc);
+        bolt.rotation.z = (i - 3) * 0.35 + Math.sin(t * 30 + i) * 0.4;
+      });
+      blueRim.color.setHex(0xef4444);
+      goldRim.color.setHex(0xf97316);
+      if (camState.mode === "corrientes") {
+        camera.position.x += (Math.random() - 0.5) * 0.08 * shockBoost;
+        camera.position.y += (Math.random() - 0.5) * 0.06 * shockBoost;
+      }
     } else {
       shockRing.material.opacity = 0;
       chairPlayer.position.set(0, 0, 0);
+      chairPlayer.rotation.z = 0;
+      bolts.forEach((bolt) => { bolt.material.opacity = 0; });
     }
 
     if (tapaPrize.visible) tapaPrize.rotation.z = t * 1.3;
@@ -1047,6 +1227,12 @@ import * as THREE from "./lib/three.module.min.js";
 
   window.MR_3D = {
     setCamera,
+    showAlfabody: (letter) => {
+      alfaGroup.visible = true;
+      const code = (letter || "A").toUpperCase().charCodeAt(0);
+      alfaBodies[0].rotation.z = ((code % 5) - 2) * 0.25;
+      alfaBodies[1].rotation.z = ((code % 7) - 3) * 0.18;
+    },
     setScreenText: (title, sub) => drawCentralScreen(title, sub, title ? "trial" : "logo"),
     showOfficialLogo: () => { drawCentralScreen("", "", "logo"); drawLeftScreenLogo(); },
     setCorrientesBoard: (target, forbidden, shocked) => drawCorrientesBoard(target, forbidden, shocked),

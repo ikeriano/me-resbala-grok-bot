@@ -284,6 +284,7 @@
       ? `🏆 Gala (${state.galaStep + 1}/${state.galaQueue.length}) · ${activePlayer}`
       : `🎮 Libre · ${activePlayer}`;
 
+    document.body.dataset.trial = trialId;
     const stage = $("game-stage");
     stage.innerHTML = "";
     showScreen("screen-game");
@@ -291,6 +292,7 @@
     if (window.MR_3D) {
       if (trialId === "pendiente") MR_3D.setCamera("pendiente");
       else if (trialId === "corrientes") MR_3D.setCamera("corrientes");
+      else if (trialId === "alfabody") { MR_3D.setCamera("alfabody"); if (MR_3D.showAlfabody) MR_3D.showAlfabody("A"); }
       else MR_3D.setCamera("stage");
       MR_3D.setScreenText(tInfo.name, `JUEGA ${activePlayer.toUpperCase()}`);
     }

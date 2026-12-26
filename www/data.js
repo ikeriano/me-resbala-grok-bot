@@ -67,7 +67,11 @@ window.MR_DATA = {
     { id: "transmision", name: "Transmisión Imposible", icon: "🎭", tag: "Teléfono de mímica · 7 en fila" },
     { id: "alfabody", name: "Alfabody", icon: "🤸", tag: "Plano cenital · Letras con el cuerpo" },
     { id: "noticias", name: "Apenas 3 Noticias", icon: "📺", tag: "Informativo · Aguanta la risa" },
-    { id: "carton", name: "Se Te Ve el Cartón", icon: "🃏", tag: "Sí o No · Adivina el famoso" }
+    { id: "carton", name: "Se Te Ve el Cartón", icon: "🃏", tag: "Sí o No · Adivina el famoso" },
+    { id: "fotomimica", name: "Fotomímica", icon: "📸", tag: "Mímica · Adivina la escena" },
+    { id: "mansion", name: "La Mansión de Shin Lu", icon: "🏚️", tag: "A oscuras · Encuentra los objetos" },
+    { id: "dibujodromo", name: "Dibujódromo", icon: "🏃", tag: "Cinta de correr · Dibuja y adivina" },
+    { id: "canta", name: "¡Cómo te canta el tema!", icon: "🎤", tag: "8 palabras · Canta la canción" }
   ],
 
   // 1. Teatro de Pendiente decorados
