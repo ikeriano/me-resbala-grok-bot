@@ -1,16 +1,19 @@
-// Motor de Audio Oficial Me Resbala v0.2 (Sintonía Oficial + WebAudio SFX + Voz Presentador)
+/* Motor de Audio Oficial Me Resbala v1.0 (Sintonía Oficial + SFX WebAudio + Voz Piper es_ES 1x + Reacciones 3D) */
 window.MR_AUDIO = (() => {
   let ctx = null;
   let muted = false;
   let voiceOn = true;
+  let piperEnabled = true;
 
-  // Sintonía oficial real de Me Resbala
   const bgm = new Audio("assets/sintonia_me_resbala.mp3");
   bgm.loop = true;
   bgm.preload = "auto";
-  bgm.volume = 0.62;
+  bgm.volume = 0.56;
 
-  let baseVolume = 0.62;
+  let currentVoiceAudio = null;
+  let speakToken = 0;
+
+  let baseVolume = 0.56;
   let ducked = false;
   let duckTimer = null;
   let rampTimer = null;
@@ -28,7 +31,7 @@ window.MR_AUDIO = (() => {
   }
 
   function applyTargetVolume() {
-    const target = muted ? 0 : (ducked ? Math.min(baseVolume, 0.18) : baseVolume);
+    const target = muted ? 0 : (ducked ? Math.min(baseVolume, 0.16) : baseVolume);
     if (rampTimer) clearInterval(rampTimer);
     rampTimer = setInterval(() => {
       const cur = bgm.volume;
@@ -38,29 +41,34 @@ window.MR_AUDIO = (() => {
         clearInterval(rampTimer);
         rampTimer = null;
       } else {
-        bgm.volume = Math.max(0, Math.min(1, cur + diff * 0.25));
+        bgm.volume = Math.max(0, Math.min(1, cur + diff * 0.35));
       }
     }, 35);
   }
 
-  function startShowMusic(mode = "lobby") {
+  function startBgm(vol = 0.56) {
+    baseVolume = vol;
     bgmWanted = true;
-    baseVolume = mode === "finale" ? 0.72 : (mode === "trial" ? 0.20 : 0.62);
-    if (muted) return;
-    bgm.muted = false;
-    applyTargetVolume();
-    if (bgm.paused) {
-      bgm.play().catch(() => {});
+    ensureCtx();
+    if (muted) {
+      bgm.volume = 0;
+      return;
     }
+    applyTargetVolume();
+    if (bgm.paused) bgm.play().catch(() => {});
   }
 
-  function stopShowMusic() {
+  function setBgmLevel(vol) {
+    baseVolume = vol;
+    if (bgmWanted && !muted) applyTargetVolume();
+  }
+
+  function stopBgm() {
     bgmWanted = false;
-    if (rampTimer) { clearInterval(rampTimer); rampTimer = null; }
-    try { bgm.pause(); } catch {}
+    bgm.pause();
   }
 
-  function duckBriefly(ms = 3200) {
+  function duckBgm(ms = 2400) {
     ducked = true;
     applyTargetVolume();
     if (duckTimer) clearTimeout(duckTimer);
@@ -70,190 +78,223 @@ window.MR_AUDIO = (() => {
     }, ms);
   }
 
-  function tone(freq, dur, type = "triangle", gainVal = 0.22, delay = 0, endFreq = null) {
+  function tone(freq, dur = 0.14, type = "sine", vol = 0.18, delay = 0) {
     if (muted) return;
     const c = ensureCtx();
     if (!c) return;
-    const now = c.currentTime + delay;
+    const t = c.currentTime + delay;
     const osc = c.createOscillator();
     const g = c.createGain();
     osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    if (endFreq !== null) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + dur);
-    }
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(gainVal, now + 0.015);
-    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     osc.connect(g);
     g.connect(c.destination);
-    osc.start(now);
-    osc.stop(now + dur + 0.02);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
   }
 
-  function noise(dur, gainVal = 0.18, delay = 0, filterFreq = 1200, q = 1.2) {
+  function noiseBurst(dur = 0.25, vol = 0.12, filterFreq = 1200, delay = 0) {
     if (muted) return;
     const c = ensureCtx();
     if (!c) return;
-    const now = c.currentTime + delay;
-    const len = Math.max(1, Math.floor(c.sampleRate * dur));
-    const buf = c.createBuffer(1, len, c.sampleRate);
+    const sr = c.sampleRate;
+    const buf = c.createBuffer(1, Math.floor(sr * dur), sr);
     const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1);
     const src = c.createBufferSource();
     src.buffer = buf;
-    const flt = c.createBiquadFilter();
-    flt.type = "bandpass";
-    flt.frequency.setValueAtTime(filterFreq, now);
-    flt.Q.setValueAtTime(q, now);
+    const filt = c.createBiquadFilter();
+    filt.type = "bandpass";
+    filt.frequency.value = filterFreq;
+    filt.Q.value = 1.2;
     const g = c.createGain();
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(gainVal, now + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    src.connect(flt);
-    flt.connect(g);
+    const t = c.currentTime + delay;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.04);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(filt);
+    filt.connect(g);
     g.connect(c.destination);
-    src.start(now);
-    src.stop(now + dur + 0.03);
+    src.start(t);
+    src.stop(t + dur + 0.02);
   }
 
-  function playFanfare() {
+  function sfxClick() { tone(660, 0.06, "triangle", 0.12); }
+  function playTick() { tone(840, 0.045, "sine", 0.09); }
+
+  function sfxGood() {
+    tone(523.25, 0.12, "triangle", 0.18, 0);
+    tone(659.25, 0.12, "triangle", 0.18, 0.08);
+    tone(783.99, 0.20, "triangle", 0.20, 0.16);
+    tone(1046.5, 0.26, "sine", 0.16, 0.24);
+    if (window.MR_3D) window.MR_3D.react("applause");
+  }
+
+  function sfxBad() {
+    tone(290, 0.16, "sawtooth", 0.16, 0);
+    tone(210, 0.26, "sawtooth", 0.18, 0.14);
+    if (window.MR_3D) window.MR_3D.react("boo");
+  }
+
+  function sfxSlip() {
+    if (window.MR_3D) {
+      window.MR_3D.react("laugh");
+      window.MR_3D.setSlopeState(0.85, 22.5, true, 0);
+      setTimeout(() => { if (window.MR_3D) window.MR_3D.setSlopeState(0, 22.5, false, 0); }, 750);
+    }
     if (muted) return;
-    const notes = [
-      [523.25, 0.12, 0.00], [659.25, 0.12, 0.11], [783.99, 0.12, 0.22],
-      [1046.5, 0.26, 0.33]
-    ];
-    for (const [f, d, t] of notes) {
-      tone(f, d, "triangle", 0.16, t);
-    }
+    const c = ensureCtx();
+    if (!c) return;
+    const t = c.currentTime;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, t);
+    osc.frequency.exponentialRampToValueAtTime(220, t + 0.36);
+    g.gain.setValueAtTime(0.18, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(t);
+    osc.stop(t + 0.4);
   }
 
-  function playApplause() {
-    for (let i = 0; i < 12; i++) {
-      noise(0.12, 0.16 + Math.random() * 0.08, i * 0.08 + Math.random() * 0.03, 1400 + Math.random() * 900, 1.1);
-    }
-  }
-
-  function playLaugh() {
-    const freqs = [420, 390, 450, 360, 410, 340];
-    freqs.forEach((f, idx) => {
-      tone(f, 0.11, "triangle", 0.16, idx * 0.11, f * 0.82);
-      noise(0.09, 0.12, idx * 0.11, 950 + idx * 90, 2.2);
-    });
-  }
-
-  function playBuzzer() {
-    tone(155, 0.45, "sawtooth", 0.24, 0, 125);
-    tone(116, 0.45, "square", 0.18, 0, 95);
-  }
-
-  function playShock() {
-    for (let i = 0; i < 7; i++) {
-      tone(220 + Math.random() * 680, 0.07, "sawtooth", 0.26, i * 0.06, 110);
-      noise(0.06, 0.28, i * 0.06, 2800, 0.8);
-    }
-    setTimeout(playLaugh, 320);
-  }
-
-  function playSlip() {
-    tone(920, 0.36, "sine", 0.22, 0, 180);
-    tone(140, 0.18, "triangle", 0.28, 0.35, 65);
-    noise(0.14, 0.22, 0.35, 520, 0.9);
+  function sfxZap() {
+    noiseBurst(0.24, 0.18, 2200, 0);
+    tone(120, 0.22, "sawtooth", 0.18, 0);
+    tone(95, 0.18, "square", 0.14, 0.08);
+    if (window.MR_3D) window.MR_3D.react("boo");
   }
 
   function playSpin() {
-    for (let i = 0; i < 6; i++) {
-      tone(260 + i * 75, 0.14, "triangle", 0.18, i * 0.12, 340 + i * 85);
-    }
+    tone(320, 0.12, "sine", 0.12, 0);
+    tone(440, 0.12, "sine", 0.12, 0.08);
+    tone(560, 0.14, "sine", 0.12, 0.16);
   }
 
   function playFoam() {
-    noise(0.45, 0.3, 0, 1900, 0.7);
-    tone(220, 0.18, "sine", 0.2, 0.28, 90);
-    setTimeout(playLaugh, 260);
+    noiseBurst(0.32, 0.14, 900, 0);
+    if (window.MR_3D) window.MR_3D.react("laugh");
   }
 
-  function playGood() {
-    tone(587.3, 0.12, "triangle", 0.22, 0);
-    tone(880.0, 0.24, "triangle", 0.24, 0.11);
+  function sfxCurtain() {
+    duckBgm(1600);
+    tone(392, 0.14, "triangle", 0.18, 0);
+    tone(523.25, 0.14, "triangle", 0.18, 0.1);
+    tone(659.25, 0.16, "triangle", 0.20, 0.2);
+    tone(783.99, 0.32, "sine", 0.22, 0.32);
+    noiseBurst(0.32, 0.09, 1800, 0.08);
   }
 
-  function playTick() {
-    tone(880, 0.04, "square", 0.09, 0);
-  }
-
-  function playVictory() {
-    for (let i = 0; i < 10; i++) {
-      noise(0.06, 0.14, i * 0.06, 1200, 1.5);
+  function sfxApplause() {
+    for (let i = 0; i < 6; i++) {
+      noiseBurst(0.22, 0.09 + (i % 2) * 0.03, 1400 + i * 160, i * 0.12);
     }
-    setTimeout(() => {
-      playApplause();
-      startShowMusic("finale");
-    }, 600);
+    if (window.MR_3D) window.MR_3D.react("applause");
   }
 
-  function speakHost(text, presenter) {
-    if (muted || !voiceOn || !text) return;
-    const pitch = presenter?.pitch ?? 1.0;
-    const rate = presenter?.rate ?? 1.05;
-    const estMs = Math.max(2000, Math.min(6000, text.length * 65));
-    duckBriefly(estMs);
-    try {
-      if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
-        window.AndroidTTS.speak(text, pitch, rate);
-        return;
-      }
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "es-ES";
-        u.pitch = pitch;
-        u.rate = rate;
-        u.onend = () => { ducked = false; applyTargetVolume(); };
-        window.speechSynthesis.speak(u);
-      }
-    } catch {}
+  function sfxLaugh() {
+    const notes = [440, 520, 480, 560, 490];
+    notes.forEach((f, i) => {
+      tone(f, 0.09, "triangle", 0.10, i * 0.1);
+      noiseBurst(0.12, 0.06, 1700, i * 0.1);
+    });
+    if (window.MR_3D) window.MR_3D.react("laugh");
+  }
+
+  function sfxCoin() {
+    tone(987.77, 0.08, "sine", 0.16, 0);
+    tone(1318.5, 0.20, "sine", 0.18, 0.08);
+  }
+
+  function sfxFanfare() {
+    duckBgm(2600);
+    const seq = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+    const times = [0, 0.12, 0.24, 0.38, 0.54, 0.66];
+    seq.forEach((f, i) => tone(f, i === seq.length - 1 ? 0.55 : 0.14, "triangle", 0.22, times[i]));
+    sfxApplause();
+    if (window.MR_3D) window.MR_3D.react("win");
   }
 
   function stopVoice() {
-    ducked = false;
-    applyTargetVolume();
+    speakToken++;
+    if (currentVoiceAudio) {
+      try { currentVoiceAudio.pause(); currentVoiceAudio.currentTime = 0; } catch {}
+      currentVoiceAudio = null;
+    }
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch {}
+  }
+
+  function fallbackSpanishTTS(text) {
+    if (muted || !voiceOn || !window.speechSynthesis) return;
     try {
-      if (window.AndroidTTS && typeof window.AndroidTTS.stop === "function") window.AndroidTTS.stop();
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      const voices = window.speechSynthesis.getVoices() || [];
+      const esEs = voices.find((v) => /^es[-_]ES$/i.test(v.lang)) || voices.find((v) => /spain|españa/i.test(v.name));
+      if (!esEs) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = esEs;
+      u.lang = "es-ES";
+      u.rate = 1.0;
+      u.pitch = 1.0;
+      u.volume = 0.95;
+      duckBgm(Math.min(5000, Math.max(1800, text.length * 65)));
+      window.speechSynthesis.speak(u);
     } catch {}
   }
 
+  async function speak(text) {
+    if (muted || !voiceOn || !text) return;
+    const clean = String(text).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, "").trim();
+    if (!clean) return;
+    const token = ++speakToken;
+    if (currentVoiceAudio) {
+      try { currentVoiceAudio.pause(); } catch {}
+      currentVoiceAudio = null;
+    }
+    if (piperEnabled && window.MRPiper && window.MRPiper.simd) {
+      try {
+        const url = await window.MRPiper.decir(clean);
+        if (token !== speakToken || muted || !voiceOn) return;
+        const a = new Audio(url);
+        a.playbackRate = 1.0;
+        a.volume = 1.0;
+        currentVoiceAudio = a;
+        duckBgm(Math.min(7000, Math.max(2200, clean.length * 75)));
+        await a.play().catch(() => {});
+        return;
+      } catch {}
+    }
+    if (token === speakToken) fallbackSpanishTTS(clean);
+  }
+
+  function setMuted(m) {
+    muted = !!m;
+    if (muted) {
+      stopVoice();
+      bgm.volume = 0;
+    } else if (bgmWanted) {
+      applyTargetVolume();
+      if (bgm.paused) bgm.play().catch(() => {});
+    }
+  }
+
+  function setVoiceOn(v) {
+    voiceOn = !!v;
+    if (!voiceOn) stopVoice();
+  }
+
   return {
-    unlock: ensureCtx,
-    setMuted(m) {
-      muted = !!m;
-      bgm.muted = muted;
-      if (muted) {
-        try { bgm.pause(); } catch {}
-        stopVoice();
-      } else if (bgmWanted) {
-        applyTargetVolume();
-        bgm.play().catch(() => {});
-      }
-    },
+    startBgm, stopBgm, setBgmLevel, duckBgm, speak, stopVoice,
+    sfxClick, sfxGood, sfxBad, sfxSlip, sfxZap, sfxCurtain, sfxApplause, sfxLaugh, sfxCoin, sfxFanfare,
+    // Alias 100% compatibles con games.js original
+    playTick, playSlip: sfxSlip, playLaugh: sfxLaugh, playGood: sfxGood,
+    playApplause: sfxApplause, playShock: sfxZap, playSpin, playBuzzer: sfxBad, playFoam,
+    setMuted, setVoiceOn,
     isMuted: () => muted,
-    setVoice(v) { voiceOn = !!v; if (!voiceOn) stopVoice(); },
-    isVoiceOn: () => voiceOn,
-    playFanfare,
-    startShowMusic,
-    stopShowMusic,
-    playApplause,
-    playLaugh,
-    playBuzzer,
-    playShock,
-    playSlip,
-    playSpin,
-    playFoam,
-    playGood,
-    playTick,
-    playVictory,
-    speakHost,
-    stopVoice
+    isVoiceOn: () => voiceOn
   };
 })();

@@ -3,23 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Me Resbala — Juego Oficial (v0.2-prueba)</title>
+  <title>Me Resbala v1.0 — Plató 3D Oficial</title>
   <link rel="icon" href="assets/logo_tapa.jpg" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles_v1.css" />
 </head>
 <body>
+  <!-- Plató 3D Oficial en vivo (Three.js ligero para Redmi A2) -->
+  <div id="plato-3d"></div>
   <div id="studio-bg"></div>
   <div id="studio-vignette"></div>
   <div id="toast"></div>
 
-  <!-- Splash Oficial -->
+  <!-- Emisión tipo tele: Hashtag arriba izquierda + Autopromo arriba derecha + Mosca oficial abajo derecha -->
+  <div id="tv-broadcast">
+    <div class="tv-hashtag">
+      <span class="tv-live-dot"></span>
+      <span id="tv-hashtag-text">#MeResbala</span>
+    </div>
+    <div class="tv-autopromo" id="tv-autopromo">
+      <div class="tv-promo-tag" id="tv-promo-tag">ESTA NOCHE · 22:00</div>
+      <div class="tv-promo-title" id="tv-promo-title">ME RESBALA · NUEVA GALA</div>
+    </div>
+    <div class="tv-mosca" id="tv-mosca">
+      <img id="tv-mosca-img" src="assets/mosca_antena3.png" alt="Mosca Oficial" />
+      <span id="tv-mosca-la1" class="tv-mosca-la1" style="display:none;">La 1</span>
+    </div>
+  </div>
+
+  <!-- Cortinilla / Cabecera Animada antes de cada prueba -->
+  <div id="trial-curtain">
+    <div class="curtain-burst"></div>
+    <div class="curtain-content">
+      <img src="assets/logo_tapa.jpg" alt="Me Resbala" class="curtain-logo" />
+      <div><span class="curtain-badge" id="curtain-badge">PRUEBA OFICIAL</span></div>
+      <h2 class="curtain-title" id="curtain-title">TEATRO DE PENDIENTE</h2>
+      <p class="curtain-sub" id="curtain-sub">22,5° DE PURA GRAVEDAD</p>
+      <button type="button" class="curtain-skip" id="btn-skip-curtain">⏩ Empezar ya</button>
+    </div>
+  </div>
+
+  <!-- Cabecera de Entrada Oficial -->
   <div id="splash">
+    <span class="splash-badge">PLATÓ 3D OFICIAL · VERSIÓN 1.0</span>
     <img src="assets/logo_tapa.jpg" alt="Me Resbala — Tapa de Alcantarilla" class="tapa-hero" />
     <h1 class="splash-title">ME RESBALA</h1>
     <p class="splash-desc">
-      El plató oficial con 7 cómicos, el Teatro de Pendiente a 22,5°, Palabras Corrientes, Transmisión Imposible, Alfabody, Apenas 3 Noticias y la gran entrega de la Tapa de Alcantarilla.
+      Plató 3D con público en gradas, el Teatro de Pendiente a 22,5°, 10 pruebas jugables, grafismos de televisión y voz española en directo.
     </p>
-    <button id="btn-enter" class="btn btn-lg" type="button">🎬 ¡ENTRAR AL PLATÓ!</button>
+    <button id="btn-enter" class="btn btn-lg" type="button">🎬 ¡ENTRAR AL PLATÓ 3D!</button>
   </div>
 
   <div id="app">
@@ -29,64 +61,72 @@
         <img src="assets/logo_tapa.jpg" alt="Logo Me Resbala" />
         <div>
           <div class="brand-title">ME RESBALA</div>
-          <div class="brand-sub">v0.2-prueba · Plató Oficial</div>
+          <div class="brand-sub">v1.0 · Plató 3D Oficial</div>
         </div>
       </div>
 
       <div class="topbar-center">
         <span class="pill" id="top-presenter">🎙️ Arturo Valls</span>
         <span class="pill gold" id="top-score">⭐ 0 pts</span>
+        <span class="pill" id="top-coins" style="display:none;">🪙 150</span>
       </div>
 
       <div class="topbar-actions">
         <button class="icon-btn" id="btn-voice" type="button">🎙️ Voz ON</button>
         <button class="icon-btn" id="btn-mute" type="button">🔊 Sonido ON</button>
+        <button class="icon-btn" id="btn-settings" type="button">⚙️ Ajustes</button>
       </div>
     </header>
 
-    <!-- Banner Presentador -->
-    <div style="padding: 8px 14px 0;">
+    <!-- Rótulo Televisivo Inferior del Presentador -->
+    <div style="padding: 2px 14px 0;">
       <div class="host-banner">
         <div class="host-banner-avatar" id="host-avatar"></div>
         <div>
           <div class="host-banner-name" id="host-name">Arturo Valls · Antena 3 (2013-2021)</div>
-          <div class="host-banner-text" id="host-text">¡Bienvenidos al plató de Me Resbala! Elige presentador y a darlo todo.</div>
+          <div class="host-banner-text" id="host-text">¡Bienvenidos al plató 3D de Me Resbala! El público ya está en las gradas.</div>
         </div>
       </div>
     </div>
 
-    <!-- PANTALLA 1: LOBBY / PLATÓ -->
+    <!-- PANTALLA 1: MENÚ PRINCIPAL UNIFICADO SOBRE PLATÓ 3D VIVO -->
     <main class="screen active" id="screen-lobby">
-      <div class="lobby-grid">
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">🎙️ Elige Presentador Oficial</h2>
-          </div>
-          <div class="presenters-row" id="presenters-row"></div>
+      <div class="lobby-unified">
+        <div class="lobby-hero-bar">
+          <button id="btn-start-gala" class="btn btn-lg" type="button">🏆 JUGAR GALA COMPLETA</button>
+          <button id="btn-open-trials" class="btn btn-cyan btn-lg" type="button">🎮 ELEGIR PRUEBA (10)</button>
+          <button id="btn-quick-pendiente" class="btn btn-lg" style="background:linear-gradient(135deg,#f59e0b,#ea580c);color:#fff;" type="button">📐 PENDIENTE 22,5° YA</button>
+        </div>
 
-          <div class="panel-head" style="margin-top:8px;">
-            <h2 class="panel-title">🎭 Reparto de 7 Cómicos</h2>
-            <button id="btn-shuffle-cast" class="icon-btn" type="button">🔀 Cambiar reparto</button>
-          </div>
-          <div class="player-row">
-            <label for="player-name" style="font-size:0.85rem;font-weight:800;color:var(--cyan);">Tu nombre:</label>
+        <div class="lobby-controls-strip">
+          <div class="presenter-pills" id="presenters-row"></div>
+          <div class="name-quick">
+            <label for="player-name" style="font-size:0.78rem;font-weight:900;color:var(--cyan);">Tu nombre:</label>
             <input id="player-name" class="text-input" type="text" value="Ikeriano" maxlength="18" />
+            <button id="btn-say-name" class="icon-btn" type="button" title="Escuchar tu nombre con voz Piper es_ES">🎙️ Decir</button>
           </div>
-          <div class="cast-chips" id="cast-chips"></div>
+        </div>
 
-          <div class="mode-cta">
-            <button id="btn-start-gala" class="btn" type="button">🏆 MODO GALA COMPLETA (5 pruebas)</button>
-            <button id="btn-quick-pendiente" class="btn btn-cyan" type="button">📐 TEATRO DE PENDIENTE YA</button>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">🎮 Modo Prueba Libre (8 Pruebas)</h2>
-          </div>
-          <div class="trials-grid" id="trials-grid"></div>
-        </section>
+        <div class="extras-bar">
+          <button id="btn-open-chat" class="extra-btn" type="button">💬 Chat con el Plató 🆕 INVENTADO</button>
+          <button id="btn-open-multi" class="extra-btn" type="button">👥 Multijugador (OFF) 🆕 INVENTADO</button>
+          <button id="btn-open-specials" class="extra-btn" type="button">🎉 Especiales: Normal 🆕 INVENTADO</button>
+          <button id="btn-open-shop" class="extra-btn gold" type="button" style="display:none;">🛍️ Tienda Monedas 🆕 INVENTADO</button>
+          <button id="btn-shuffle-cast" class="extra-btn" type="button">🎭 Reparto 7 Cómicos</button>
+        </div>
       </div>
+    </main>
+
+    <!-- PANTALLA 1B: SELECTOR DE 10 PRUEBAS -->
+    <main class="screen" id="screen-trials">
+      <section class="panel trials-panel">
+        <div class="panel-head">
+          <h2 class="panel-title">🎮 Elige Prueba Jugable (10 Pruebas Oficiales)</h2>
+          <button id="btn-trials-back" class="icon-btn" type="button">⬅️ Volver al Plató 3D</button>
+        </div>
+        <div class="cast-chips" id="cast-chips" style="margin-bottom:10px;"></div>
+        <div class="trials-grid" id="trials-grid"></div>
+      </section>
     </main>
 
     <!-- PANTALLA 2: PRUEBA EN DIRECTO -->
@@ -95,9 +135,10 @@
         <div class="game-hud">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <span class="pill gold" id="game-title">📐 Teatro de Pendiente</span>
-            <span class="pill" id="game-mode-badge">🎮 Modo Prueba Libre</span>
+            <span class="pill" id="game-mode-badge">🎮 Prueba Libre</span>
+            <span class="laugh-meter">😂 Risas <span class="laugh-bar"><span class="laugh-fill" id="laugh-fill"></span></span></span>
           </div>
-          <button id="btn-back-lobby" class="icon-btn" type="button">⬅️ Volver al Plató</button>
+          <button id="btn-back-lobby" class="icon-btn" type="button">⬅️ Plató</button>
         </div>
         <div class="game-stage" id="game-stage"></div>
       </div>
@@ -105,7 +146,7 @@
 
     <!-- PANTALLA 3: RESULTADO DE PRUEBA -->
     <main class="screen" id="screen-result">
-      <div class="panel" style="max-width:760px;width:100%;margin:auto;">
+      <div class="panel" style="max-width:740px;width:100%;margin:auto;">
         <h2 class="panel-title" id="res-title" style="font-size:1.3rem;">¡Prueba terminada!</h2>
         <p id="res-summary" style="color:var(--muted);font-weight:700;margin:8px 0 12px;"></p>
         <div class="score-list" id="res-scores"></div>
@@ -118,20 +159,114 @@
 
     <!-- PANTALLA 4: FINAL — TAPA DE ALCANTARILLA -->
     <main class="screen" id="screen-finale">
-      <div class="panel" style="max-width:760px;width:100%;margin:auto;text-align:center;">
-        <img src="assets/logo_tapa.jpg" alt="Tapa de Alcantarilla" style="width:128px;height:128px;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 32px rgba(250,204,21,0.7);" />
+      <div class="panel" style="max-width:740px;width:100%;margin:auto;text-align:center;">
+        <img src="assets/logo_tapa.jpg" alt="Tapa de Alcantarilla" style="width:124px;height:124px;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 32px rgba(250,204,21,0.7);" />
         <div id="fin-voter" style="margin-top:10px;color:var(--cyan);font-weight:800;"></div>
         <h2 id="fin-winner" style="color:var(--gold);margin:8px 0 12px;font-size:1.45rem;"></h2>
         <div class="score-list" id="fin-scores" style="text-align:left;"></div>
-        <p style="color:var(--muted);font-size:0.9rem;margin:10px 0;">🎶 ¡Suena la canción de cierre y a bailar todos los cómicos con los mejores momentos de la noche!</p>
+        <p style="color:var(--muted);font-size:0.9rem;margin:10px 0;">🎶 ¡Confeti en el plató 3D y entrega oficial de la Tapa de Alcantarilla!</p>
         <button id="btn-fin-lobby" class="btn btn-lg" type="button">🎬 Volver al Plató para otra Gala</button>
       </div>
     </main>
   </div>
 
+  <!-- MODAL: CHAT CON PERSONAJES (🆕 INVENTADO) -->
+  <div class="modal-backdrop" id="modal-chat">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">💬 Chat en el Plató · 🆕 INVENTADO</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-chat">✖ Cerrar</button>
+      </div>
+      <div class="chat-log" id="chat-log"></div>
+      <div style="display:flex;gap:8px;">
+        <input id="chat-input" class="text-input" type="text" placeholder="Escribe algo al presentador o a los cómicos..." />
+        <button id="btn-chat-mic" class="icon-btn" type="button" title="Hablar por voz">🎤</button>
+        <button id="btn-chat-send" class="btn" type="button">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MULTIJUGADOR (🆕 INVENTADO, APAGADO POR DEFECTO) -->
+  <div class="modal-backdrop" id="modal-multi">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">👥 Multijugador (Eligiendo Concursantes) · 🆕 INVENTADO</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-multi">✖ Cerrar</button>
+      </div>
+      <div class="setting-row">
+        <span>Activar modo Multijugador (2-4 jugadores)</span>
+        <button type="button" id="toggle-multi" class="toggle-btn">OFF</button>
+      </div>
+      <div id="multi-players-box" style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+        <div class="player-row"><label style="width:92px;font-size:0.82rem;">Jugador 1:</label><input id="mp-1" class="text-input" value="Ikeriano" maxlength="16" /></div>
+        <div class="player-row"><label style="width:92px;font-size:0.82rem;">Jugador 2:</label><input id="mp-2" class="text-input" value="Silvia Abril" maxlength="16" /></div>
+        <div class="player-row"><label style="width:92px;font-size:0.82rem;">Jugador 3:</label><input id="mp-3" class="text-input" placeholder="(opcional)" maxlength="16" /></div>
+        <div class="player-row"><label style="width:92px;font-size:0.82rem;">Jugador 4:</label><input id="mp-4" class="text-input" placeholder="(opcional)" maxlength="16" /></div>
+        <button id="btn-save-multi" class="btn" type="button">✅ Guardar Concursantes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ESPECIALES DECORADOS (🆕 INVENTADO, NORMAL POR DEFECTO) -->
+  <div class="modal-backdrop" id="modal-specials">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">🎉 Especiales Decorados del Plató 3D · 🆕 INVENTADO</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-specials">✖ Cerrar</button>
+      </div>
+      <p style="margin:0 0 10px;font-size:0.84rem;color:var(--muted);">Por defecto el plató está en modo <strong>Normal (Oficial)</strong>. Elige un especial para transformar la decoración 3D y las luces:</p>
+      <div class="special-grid" id="specials-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: TIENDA DE MONEDAS ESTILO GOSSIP HARBOR (🆕 INVENTADO, APAGADA POR DEFECTO, SIN DINERO REAL) -->
+  <div class="modal-backdrop" id="modal-shop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">🛍️ Tienda de Monedas (estilo Gossip Harbor) · 🆕 INVENTADO</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-shop">✖ Cerrar</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <span class="pill gold" id="shop-balance">🪙 150 monedas (sin dinero real)</span>
+        <span style="font-size:0.78rem;color:var(--muted);">Gana monedas completando pruebas y equipa tu cómico 3D.</span>
+      </div>
+      <div class="shop-grid" id="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: AJUSTES -->
+  <div class="modal-backdrop" id="modal-settings">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 class="modal-title">⚙️ Ajustes de Me Resbala v1.0</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-settings">✖ Cerrar</button>
+      </div>
+      <div class="setting-row">
+        <span>📺 Emisión tipo tele (Hashtag, Autopromo y Mosca)</span>
+        <button type="button" id="set-tv-mode" class="toggle-btn on">ON</button>
+      </div>
+      <div class="setting-row">
+        <span>🛍️ Tienda de Monedas (estilo Gossip Harbor) 🆕 INVENTADO</span>
+        <button type="button" id="set-shop-mode" class="toggle-btn">OFF</button>
+      </div>
+      <div class="setting-row">
+        <span>👥 Modo Multijugador (2-4 jugadores) 🆕 INVENTADO</span>
+        <button type="button" id="set-multi-mode" class="toggle-btn">OFF</button>
+      </div>
+      <div class="setting-row">
+        <span>⚡ Calidad Plató 3D (Ligera recomendada para Redmi A2)</span>
+        <button type="button" id="set-3d-quality" class="toggle-btn on">Ligera (Redmi A2)</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="plato3d.js"></script>
+  <script src="vozpiper.js"></script>
   <script src="data.js"></script>
+  <script src="extras_data.js"></script>
   <script src="audio.js"></script>
   <script src="games.js"></script>
+  <script src="games_extra.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

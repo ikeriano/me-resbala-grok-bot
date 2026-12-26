@@ -1,18 +1,20 @@
-# Me Resbala — Juego Oficial (v0.1-prueba)
+# Me Resbala — Plató 3D Oficial (v1.0)
 
-Primera versión de prueba del juego oficial de **Me Resbala** para Android (Tablet, Redmi 9 y Redmi A2) y Web.
+Juego oficial de **Me Resbala** para Android (Tablet, Redmi 9 y Redmi A2) estilo concurso interactivo (*Ahora Caigo*).
 
-## Qué incluye esta versión (`v0.1-prueba`)
-- **Plató y logo oficiales**: fotos reales del plató, Transmisión Imposible y la Tapa de Alcantarilla.
-- **3 Presentadores oficiales**: Arturo Valls (Antena 3), Lara Álvarez (Telecinco) y Yolanda Ramos (La 1), con voz en español.
-- **Reparto de 7 cómicos reales** del programa, marcador de diversión, amonestaciones por trampa y votación final del público con entrega de la **Tapa de Alcantarilla**.
-- **2 modos de juego**: Modo Gala Completa (5 pruebas + gran final) y Modo Prueba Libre.
-- **8 pruebas míticas jugables**:
-  1. Teatro de Pendiente (22,5° + Modo Basculante, 5 decorados)
-  2. Palabras Corrientes (silla eléctrica + 12 prohibidas)
-  3. Giros Lingüísticos (silla giratoria)
-  4. Entrevista de Altura (letra prohibida + arnés al techo)
-  5. Transmisión Imposible (7 cómicos en fila + refranes)
-  6. Alfabody (plano cenital en el plató)
-  7. Apenas 3 Noticias (informativo disparatado + medidor de risa y espuma)
-  8. Se Te Ve el Cartón (preguntas Sí/No)
+## Novedades de v1.0
+- **Plató 3D real optimizado para Redmi A2** (Three.js): plataforma ovalada central, 2 sofás de cómicos, atril del presentador, pantalla LED con skyline nocturno dinámico, pantalla lateral con el logo oficial de la Tapa de Alcantarilla, focos volumétricos, **64 espectadores 3D animados en 2 gradas** y el icónico **Teatro de Pendiente a 22,5°** con avatar 3D interactivo.
+- **10 pruebas jugables** con marcador de puntos, termómetro de risas del público y comentarios con humor:
+  1. Teatro de Pendiente (22,5° + Modo Basculante)
+  2. Palabras Corrientes
+  3. Giros Lingüísticos
+  4. Entrevista de Altura
+  5. Transmisión Imposible
+  6. Alfabody
+  7. Apenas 3 Noticias
+  8. Se Te Ve el Cartón
+  9. ¿Está Consuelo? (A Oscuras)
+  10. Fotomímica Express
+- **Grafismos de tele reales y emisión TV**: cabecera de entrada, cortinillas animadas antes de cada prueba, rótulos inferiores televisivos, hashtag `#MeResbala` arriba izquierda, autopromo rotativa arriba derecha y mosca oficial abajo derecha.
+- **Voz española Piper `es_ES`** offline a velocidad 1x normal (dice los nombres de concursantes escritos por ti).
+- **Opciones nuevas apagadas por defecto y marcadas `🆕 INVENTADO`**: Chat con el Plató (texto/voz), Multijugador eligiendo concursantes, Especiales decorados 3D (Navidad, Halloween, Verano) y Tienda de monedas estilo *Gossip Harbor* sin dinero real.
