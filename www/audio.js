@@ -289,7 +289,7 @@ window.MR_AUDIO = (() => {
 
   return {
     startBgm, stopBgm, setBgmLevel, duckBgm, speak, stopVoice,
-    sfxClick, sfxGood, sfxBad, sfxSlip, sfxZap, sfxCurtain, sfxApplause, sfxLaugh, sfxCoin, sfxFanfare,
+    sfxClick, sfxGood, sfxBad, sfxBoo: sfxBad, sfxSlip, sfxZap, sfxCurtain, sfxApplause, sfxLaugh, sfxCoin, sfxFanfare,
     // Alias 100% compatibles con games.js original
     playTick, playSlip: sfxSlip, playLaugh: sfxLaugh, playGood: sfxGood,
     playApplause: sfxApplause, playShock: sfxZap, playSpin, playBuzzer: sfxBad, playFoam,

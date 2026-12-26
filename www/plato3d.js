@@ -15,7 +15,7 @@ import * as THREE from "./lib/three.module.min.js";
 
   let quality = "light";
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1032,11 +1032,18 @@ import * as THREE from "./lib/three.module.min.js";
   }
   animate();
 
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+  function fitRenderer() {
+    const w = Math.max(1, container.clientWidth || window.innerWidth);
+    const h = Math.max(1, container.clientHeight || window.innerHeight);
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener("resize", fitRenderer);
+  window.addEventListener("mr-fit", fitRenderer);
+  window.addEventListener("orientationchange", () => setTimeout(fitRenderer, 60));
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", fitRenderer);
+  fitRenderer();
 
   window.MR_3D = {
     setCamera,
