@@ -73,6 +73,20 @@ window.MR_DATA = {
   // 1. Teatro de Pendiente decorados
   pendienteSets: [
     {
+      id: "amasar", name: "El País de Nunca Amasar (Pizzería)", wall: "#f59e0b", floor: "#d6b88d", accent: "#b45309",
+      props: [
+        { name: "Masa y Harina", icon: "🍕", x: 0.20 },
+        { name: "Horno Siciliano", icon: "🔥", x: 0.52 },
+        { name: "Mesa Pan Pan", icon: "🥖", x: 0.80 }
+      ],
+      orders: [
+        { text: "¡Amasa la pizza en la mesa sin resbalar!", target: 0 },
+        { text: "¡Mete la pizza al horno siciliano con elegancia!", target: 1 },
+        { text: "¡Sirve las barras de pan sin caerte al suelo!", target: 2 }
+      ]
+    },
+    
+    {
       id: "hospital", name: "Habitación de Hospital", wall: "#d1fae5", floor: "#94a3b8", accent: "#059669",
       props: [
         { icon: "🛏️", label: "Camilla", x: 0.25 },
@@ -141,6 +155,17 @@ window.MR_DATA = {
 
   // 2. Palabras Corrientes
   corrientesRounds: [
+    {
+      word: "SILUETA",
+      forbidden: ["CONTORNO", "DIBUJO", "EJERCICIO", "FORMA", "GIMNASIO", "LÍNEA", "MANTENER", "OBJETO", "PAN", "RÉGIMEN", "SOMBRA", "VERANO"],
+      options: [
+        { text: "Perfil oscuro de una persona recortado a contraluz en una puesta de sol", ok: true },
+        { text: "Es la sombra o el contorno que ves cuando haces un dibujo", ok: false, reason: "¡Dijiste SOMBRA, CONTORNO y DIBUJO!" },
+        { text: "La línea que intentas mantener haciendo ejercicio en el gimnasio", ok: false, reason: "¡Dijiste LÍNEA, MANTENER, EJERCICIO y GIMNASIO!" },
+        { text: "La forma del cuerpo que cuidas con régimen antes del verano", ok: false, reason: "¡Dijiste FORMA, RÉGIMEN y VERANO!" }
+      ]
+    },
+    
     {
       word: "PLAYA",
       forbidden: ["MAR", "ARENA", "SOL", "VERANO", "AGUA", "TOALLA", "BAÑADOR", "OLAS", "COSTA", "CHIRINGUITO", "SOMBRILLA", "NADAR"],

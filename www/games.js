@@ -295,6 +295,7 @@ window.MR_GAMES = (() => {
 
   // 2. PALABRAS CORRIENTES (Silla eléctrica + 12 prohibidas)
   function startCorrientes(stage, ctx) {
+    if (window.MR_3D) MR_3D.setCamera('corrientes');
     const reg = cleanupRegistry();
     const rounds = shuffle(MR_DATA.corrientesRounds);
     let idx = 0;
@@ -309,6 +310,7 @@ window.MR_GAMES = (() => {
         return;
       }
       const r = rounds[idx];
+      if (window.MR_3D && MR_3D.setCorrientesBoard) MR_3D.setCorrientesBoard(r.word, r.forbidden, null);
       const opts = shuffle(r.options);
       stage.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
